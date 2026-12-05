@@ -1,0 +1,64 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Helper functions ----------
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function validCategory() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['uid', 'name', 'createdAt'])
+        && d.name is string
+        && d.name.size() > 0
+        && d.name.size() <= 40
+        && d.createdAt is timestamp;
+    }
+
+    function validResource() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['uid', 'title', 'url', 'description', 'categoryId', 'bookmarked', 'createdAt', 'updatedAt'])
+        && d.title is string
+        && d.title.size() > 0
+        && d.title.size() <= 120
+        && d.url is string
+        && d.url.size() <= 2048
+        && d.url.matches('https?://.+')
+        && d.description is string
+        && d.description.size() <= 500
+        && d.categoryId is string
+        && d.bookmarked is bool
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    // ---------- Categories: each user sees and edits only their own ----------
+    match /categories/{categoryId} {
+      allow read: if isOwner(resource.data.uid);
+      allow create: if isOwner(request.resource.data.uid) && validCategory();
+      allow update: if isOwner(resource.data.uid)
+                    && request.resource.data.uid == resource.data.uid
+                    && validCategory();
+      allow delete: if isOwner(resource.data.uid);
+    }
+
+    // ---------- Resources: each user sees and edits only their own ----------
+    match /resources/{resourceId} {
+      allow read: if isOwner(resource.data.uid);
+      allow create: if isOwner(request.resource.data.uid) && validResource();
+      allow update: if isOwner(resource.data.uid)
+                    && request.resource.data.uid == resource.data.uid
+                    && request.resource.data.createdAt == resource.data.createdAt
+                    && validResource();
+      allow delete: if isOwner(resource.data.uid);
+    }
+
+    // Everything else is denied by default.
+  }
+}

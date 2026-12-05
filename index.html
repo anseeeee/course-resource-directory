@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Course Resource Directory</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="toast" class="toast" hidden></div>
+
+  <!-- ===================== AUTH VIEW ===================== -->
+  <section id="auth-view" class="auth-view">
+    <div class="auth-card">
+      <h1>📚 Course Resource Directory</h1>
+      <p class="muted">Save study links, categorize and bookmark resources.</p>
+
+      <div class="tabs">
+        <button id="tab-login" class="tab active" type="button">Login</button>
+        <button id="tab-register" class="tab" type="button">Register</button>
+      </div>
+
+      <form id="login-form" class="stack">
+        <label>Email
+          <input id="login-email" type="email" required autocomplete="email" />
+        </label>
+        <label>Password
+          <input id="login-password" type="password" required minlength="6" autocomplete="current-password" />
+        </label>
+        <button class="btn primary" type="submit">Login</button>
+        <button id="forgot-btn" class="link-btn" type="button">Forgot password?</button>
+      </form>
+
+      <form id="register-form" class="stack" hidden>
+        <label>Full name
+          <input id="register-name" type="text" required maxlength="60" autocomplete="name" />
+        </label>
+        <label>Email
+          <input id="register-email" type="email" required autocomplete="email" />
+        </label>
+        <label>Password (min 6 characters)
+          <input id="register-password" type="password" required minlength="6" autocomplete="new-password" />
+        </label>
+        <button class="btn primary" type="submit">Create account</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===================== APP VIEW ===================== -->
+  <section id="app-view" hidden>
+    <header class="topbar">
+      <h1>📚 Course Resource Directory</h1>
+      <div class="topbar-right">
+        <span id="user-name" class="muted"></span>
+        <button id="logout-btn" class="btn" type="button">Logout</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- Sidebar: filters + categories -->
+      <aside class="sidebar">
+        <h2>Browse</h2>
+        <ul id="filter-list" class="nav-list"></ul>
+
+        <h2>Categories</h2>
+        <ul id="category-list" class="nav-list"></ul>
+
+        <form id="category-form" class="inline-form">
+          <input id="category-name" type="text" placeholder="New category (e.g. Databases)" maxlength="40" required />
+          <button class="btn primary" type="submit">Add</button>
+        </form>
+      </aside>
+
+      <!-- Main content -->
+      <main class="main">
+        <form id="resource-form" class="card stack">
+          <h2 id="form-title">Add a resource</h2>
+          <div class="grid-2">
+            <label>Title
+              <input id="res-title" type="text" required maxlength="120" placeholder="e.g. Firestore data modeling guide" />
+            </label>
+            <label>Link (URL)
+              <input id="res-url" type="text" required maxlength="2048" placeholder="https://..." />
+            </label>
+          </div>
+          <div class="grid-2">
+            <label>Category
+              <select id="res-category"></select>
+            </label>
+            <label>Description (optional)
+              <input id="res-description" type="text" maxlength="500" placeholder="Short note about this resource" />
+            </label>
+          </div>
+          <div class="row">
+            <button id="res-submit" class="btn primary" type="submit">Save resource</button>
+            <button id="res-cancel" class="btn" type="button" hidden>Cancel edit</button>
+          </div>
+        </form>
+
+        <div class="toolbar">
+          <input id="search" type="search" placeholder="Search title, link or description..." />
+          <span id="count" class="muted"></span>
+        </div>
+
+        <div id="resource-list" class="resource-list"></div>
+      </main>
+    </div>
+  </section>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
